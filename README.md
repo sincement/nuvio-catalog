@@ -3,7 +3,7 @@
 **Your library. Your home screen.** · v0.3.0 · Public beta
 
 [Official project website](https://library.3hpm.ca/) · [Quick Install](https://library.3hpm.ca/quick-install.html) · [Self-Hosted Install](https://github.com/chreid1973/nuvio-library-catalog/generate)
-
+.
 Turn your cloud-synced Nuvio library into six home screen catalogs. Choose the hosted Quick Install service or independently deploy your own catalogs using GitHub Pages. Neither method requires Docker, coding or an extra tracking account.
 
 | Catalog | Default order |
