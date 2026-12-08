@@ -1,0 +1,62 @@
+name: Sync and deploy library
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/about.html', 'site/quick-install.html', 'site/stats.html', 'catalog-preview.webp', 'collections-home.webp', 'collections-series.webp', '.github/workflows/sync.yml']
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.repository != 'chreid1973/nuvio-library-catalog') || (github.event_name == 'push' && github.repository == 'chreid1973/nuvio-library-catalog')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: github.repository != 'chreid1973/nuvio-library-catalog'
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+        if: github.repository != 'chreid1973/nuvio-library-catalog'
+      - run: python sync.py
+        if: github.repository != 'chreid1973/nuvio-library-catalog'
+        env:
+          NUVIO_EMAIL: ${{ secrets.NUVIO_EMAIL }}
+          NUVIO_PASSWORD: ${{ secrets.NUVIO_PASSWORD }}
+          NUVIO_PROFILE_ID: ${{ vars.NUVIO_PROFILE_ID }}
+          CATALOG_SORT: ${{ vars.CATALOG_SORT }}
+          PUBLIC_LIBRARY: ${{ vars.PUBLIC_LIBRARY }}
+      - name: Build public website only
+        if: github.repository == 'chreid1973/nuvio-library-catalog'
+        run: |
+          mkdir -p public
+          cp site/about.html public/index.html
+          cp site/about.html public/about.html
+          cp site/quick-install.html public/quick-install.html
+          cp site/stats.html public/stats.html
+          if [ -f catalog-preview.webp ]; then cp catalog-preview.webp public/catalog-preview.webp; fi
+          for image in collections-home.webp collections-series.webp; do
+            if [ -f "$image" ]; then cp "$image" public/"$image"; fi
+          done
+          touch public/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

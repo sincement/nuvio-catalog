@@ -1,0 +1,32 @@
+name = "nuvio-library-api"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+workers_dev = false
+keep_vars = true
+
+[vars]
+HOSTED_ENABLED = "yes"
+REGISTRATION_MODE = "public"
+
+[[durable_objects.bindings]]
+name = "LIBRARIES"
+class_name = "LibrarySession"
+
+[[durable_objects.bindings]]
+name = "REGISTRATION_LIMITS"
+class_name = "RegistrationLimit"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LibrarySession"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["RegistrationLimit"]
+
+[[routes]]
+pattern = "library-api.3hpm.ca"
+custom_domain = true
+
+[observability]
+enabled = false

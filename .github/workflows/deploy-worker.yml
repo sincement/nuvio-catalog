@@ -1,0 +1,28 @@
+name: Deploy hosted beta Worker
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hosted-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'chreid1973/nuvio-library-catalog' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: hosted-beta
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate Worker syntax
+        run: node --input-type=module --check < worker/src/index.js
+      - name: Deploy disabled Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          wranglerVersion: '4'
+          command: deploy
